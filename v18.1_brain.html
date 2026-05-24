@@ -1,0 +1,539 @@
+
+
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>自動化大腦分析總端 v18.1</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; background: #24343b; color: #ecf0f1; padding: 20px; margin: 0; }
+        .container { max-width: 1450px; margin: 0 auto; background: #1c282e; padding: 25px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #1abc9c; padding-bottom: 15px; }
+        .brand { font-size: 1.6rem; font-weight: bold; color: #1abc9c; letter-spacing: 1px; }
+        .top-btns { display: flex; align-items: center; gap: 12px; }
+        .status-tag { font-weight: bold; font-size: 0.95rem; padding: 5px 10px; border-radius: 4px; background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+        .status-tag.connected { background: rgba(46, 204, 113, 0.2); color: #2ecc71; }
+        
+        .btn { border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; color: white; }
+        .btn-reset { background: #e67e22; } .btn-reset:hover { background: #d35400; }
+        .btn-danger { background: #c0392b; width: 100%; padding: 12px; font-size: 1rem; margin-bottom: 15px; border: none; color: white; font-weight: bold; border-radius: 4px; cursor: pointer;} .btn-danger:hover { background: #962d22; }
+        .btn-primary { background: #1abc9c; color: #1c282e; } .btn-primary:hover { background: #16a085; }
+        .btn-confirm { background: #2ecc71; color: #1c282e; font-size: 1.3rem; padding: 10px 30px; width: 100%; border-radius: 6px; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3); margin-top: 10px;} .btn-confirm:hover { background: #27ae60; }
+        .btn-confirm:disabled { background: #7f8c8d; color: #bdc3c7; box-shadow: none; cursor: not-allowed; }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+        .dash-card { background: #1abc9c; color: #1c282e; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.95rem; }
+        .dash-card.alt { background: #16a085; color: white; }
+        .dash-value { color: #fff; font-size: 1.1rem; margin-top: 4px; display: block; }
+
+        .main-layout { display: flex; gap: 20px; }
+        .left-column { flex: 1.2; display: flex; flex-direction: column; gap: 15px; }
+        .right-column { flex: 1.5; display: flex; flex-direction: column; gap: 20px; }
+
+        .stream-input { width: 100%; padding: 12px; font-size: 1.2rem; text-align: center; border: 1px solid #34495e; border-radius: 6px; background: #141d22; color: #1abc9c; font-family: monospace; box-sizing: border-box; }
+        .decision-board { background: #141d22; padding: 25px; border-radius: 8px; text-align: center; border-left: 8px solid #1abc9c; }
+        .advice-display { font-size: 4rem; font-weight: bold; color: #f1c40f; margin-top: 10px; letter-spacing: 4px; }
+        .manual-zone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .btn-manual { padding: 10px; border: none; border-radius: 4px; color: white; font-weight: bold; cursor: pointer; opacity: 0.8; }
+        .btn-manual:hover { opacity: 1; }
+
+        .table-container { background: #141d22; border-radius: 6px; overflow: hidden; max-height: 250px; overflow-y: auto; border: 1px solid #24343b; }
+        .log-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.9rem; }
+        .log-table th { background: #1c282e; color: #1abc9c; padding: 12px; position: sticky; top: 0; }
+        .log-table td { padding: 10px; border-bottom: 1px solid #24343b; color: #cbd5e1; }
+
+        .panel-box { background: #24343b; padding: 20px; border-radius: 8px; border: 1px solid #2c3e50; position: relative; min-height: 150px; }
+        .section-title { margin-top: 0; color: #1abc9c; font-size: 1.15rem; border-bottom: 1px solid #34495e; padding-bottom: 8px; margin-bottom: 15px; }
+        
+        .security-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(28, 40, 46, 0.96); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; padding: 20px; box-sizing: border-box; }
+        .security-overlay input[type="password"] { background: #141d22; border: 1px solid #1abc9c; color: #fff; padding: 10px; border-radius: 4px; text-align: center; font-size: 1.1rem; width: 220px; margin-bottom: 12px; }
+        
+        .config-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.95rem; }
+        .config-group input[type="number"] { width: 75px; background: #141d22; color: #fff; border: 1px solid #1abc9c; padding: 5px; text-align: center; border-radius: 4px; font-weight: bold; }
+
+        .weight-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 15px; }
+        .weight-item { background: #1c282e; border: 1px solid #34495e; padding: 6px; border-radius: 4px; text-align: center; }
+        .weight-item label { display: block; font-size: 0.8rem; color: #7f8c8d; margin-bottom: 4px; }
+        .weight-item input { width: 100%; background: #141d22; color: #f1c40f; border: 1px solid #1abc9c; text-align: center; border-radius: 3px; font-weight: bold; box-sizing: border-box; }
+
+        .strategy-scroll { max-height: 200px; overflow-y: auto; border: 1px solid #34495e; padding: 5px; background: #141d22; border-radius: 6px; }
+        .strategy-row { display: flex; align-items: center; background: #1c282e; margin-bottom: 6px; padding: 6px 10px; border-radius: 4px; justify-content: space-between; }
+        .strategy-score-tag { width: 50px; font-weight: bold; color: #1abc9c; font-family: monospace; }
+        .strategy-inputs { display: flex; gap: 6px; align-items: center; }
+        .strategy-inputs label { font-size: 0.8rem; color: #95a5a6; }
+        .strategy-inputs input { width: 40px; background: #141d22; color: #fff; border: 1px solid #27ae60; text-align: center; border-radius: 3px; }
+        .strategy-inputs select { background: #141d22; color: #f1c40f; border: 1px solid #e67e22; border-radius: 3px; padding: 2px; font-size: 0.85rem; }
+
+        .martingale-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 150px; overflow-y: auto; }
+        .martingale-item { background: #1c282e; padding: 6px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; border: 1px solid #2d3d45; }
+        .martingale-item input { width: 70px; background: #141d22; color: #2ecc71; border: 1px solid #1abc9c; text-align: center; border-radius: 3px; font-weight: bold; }
+        .martingale-item.active { background: rgba(231, 76, 60, 0.25) !important; border-color: #e74c3c; }
+
+        .modify-pwd-zone { margin-top: 15px; background: #141d22; padding: 10px; border-radius: 6px; border: 1px dashed #34495e; text-align: center; }
+        .modify-pwd-zone input { background: #24343b; border: 1px solid #34495e; color: #fff; padding: 4px; text-align: center; border-radius: 4px; width: 110px; margin: 0 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="brand"><span>🧠 AUTOMATION MIND v18.1 (風控上限最佳化)</span></div>
+        <div class="top-btns">
+            <span id="wsStatus" class="status-tag">Python 離線</span>
+            <button onclick="lockSettings()" class="btn btn-primary">🔒 立即鎖定後台</button>
+            <button onclick="resetSystem()" class="btn btn-reset">歸零重置盤局</button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dash-card">打滿局數：<span id="lblShoesState" class="dash-value">0 / 100 局</span></div>
+        <div class="dash-card">單盤局數：<span id="lblRoundState" class="dash-value">0 / 30 局</span></div>
+        <div class="dash-card">觀望過濾：<span id="lblLookState" class="dash-value">0 / 3 局</span></div>
+        <div class="dash-card alt">下注模式：<span id="lblBetMode" class="dash-value">固定平注中</span></div>
+        <div class="dash-card alt">核心狀態：<span id="lblSysStatus" class="dash-value">等待初始化</span></div>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-column">
+            <input type="text" id="streamInput" placeholder="影像辨識數據流對接端..." class="stream-input" readonly>
+            
+            <div class="decision-board">
+                <div style="font-size: 0.8rem; color: #7f8c8d; letter-spacing: 2px;">CURRENT SCORE / STRATEGY / VALUE</div>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 10px;">
+                    <div id="curScore" style="font-size: 2rem; font-weight: bold; color: #1abc9c;">0 分</div>
+                    <div id="curBetAmt" style="font-size: 1.6rem; font-weight: bold; color: #2ecc71;">[ 金額: -- ]</div>
+                </div>
+                <div id="curAdvise" class="advice-display">觀望</div>
+                
+                <button id="btnConfirmBet" class="btn btn-confirm" onclick="commitBetAction()" disabled>點擊確認，送出下注</button>
+            </div>
+
+            <div class="manual-zone">
+                <button onclick="forceRecord('莊')" class="btn-manual" style="background: #e74c3c;">補錄莊</button>
+                <button onclick="forceRecord('閒')" class="btn-manual" style="background: #3498db;">補錄閒</button>
+                <button onclick="forceRecord('和')" class="btn-manual" style="background: #2ecc71;">補錄和</button>
+            </div>
+
+            <div class="table-container">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>流水號</th><th>分值</th><th>決策模式</th><th>最後建議</th><th>金額</th><th>開獎</th><th>結果</th><th>狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="right-column" style="position: relative;">
+            
+            <div id="masterSecurityOverlay" class="security-overlay">
+                <span style="font-size: 1.3rem; font-weight: bold; color: #1abc9c; margin-bottom: 15px;">🔒 核心高級後台已被鎖定</span>
+                <input type="password" id="txtInputPwd" placeholder="請輸入安全解鎖密碼...">
+                <button onclick="verifyUnlock()" class="btn btn-primary" style="padding: 10px 30px; font-size: 1rem;">驗證並開啟後台</button>
+            </div>
+
+            <div class="panel-box">
+                <h3 class="section-title">📊 牌組權重設定</h3>
+                <div class="weight-grid" id="weightContainer"></div>
+            </div>
+
+            <div class="panel-box">
+                <h3 class="section-title">📈 分值策略與數據編輯 (-40分 ~ +40分)</h3>
+                <div class="config-group" style="margin-bottom: 10px;">
+                    <label>【自動模式】單邊數據歸零門檻 (1-5次)：</label>
+                    <input type="number" id="txtLookThreshold" value="3" min="1" max="5">
+                </div>
+                <div class="strategy-scroll" id="strategyContainer"></div>
+            </div>
+
+            <div class="panel-box">
+                <h3 class="section-title">🛡️ 核心基本風控與倍投</h3>
+                <div class="config-group">
+                    <label style="font-weight: bold; cursor: pointer; color: #f1c40f;">
+                        <input type="checkbox" id="chkUseMartingale" onchange="toggleBetMode()"> 啟用 14 組自訂倍投
+                    </label>
+                </div>
+                <div id="flatBetZone" class="config-group">
+                    <label>手動平注金額：</label>
+                    <input type="number" id="txtFlatBet" value="100">
+                </div>
+                
+                <div class="config-group">
+                    <label>一盤指定局數上限 (範圍: 1 ~ 70 局)：</label>
+                    <input type="number" id="txtMaxRounds" value="30" min="1" max="70" onchange="validateAndDisplay()">
+                </div>
+                <div class="config-group">
+                    <label>指定打滿累計局數 (範圍: 1 ~ 100 局)：</label>
+                    <input type="number" id="txtMaxTotalRounds" value="100" min="1" max="100" onchange="validateAndDisplay()">
+                </div>
+                <div class="config-group">
+                    <label>倍投最大極限階數 (1-14)：</label>
+                    <input type="number" id="txtMaxMartingale" value="14">
+                </div>
+
+                <h4 style="margin: 10px 0 5px 0; color: #1abc9c; font-size: 0.85rem;">14階梯式倍投金額配置</h4>
+                <div class="martingale-grid" id="martingaleContainer"></div>
+                
+                <div class="modify-pwd-zone">
+                    <span style="font-size: 0.85rem; color: #95a5a6; display: block; margin-bottom: 5px;">🔧 修改後台解鎖密碼</span>
+                    <input type="password" id="pwdOld" placeholder="原密碼">
+                    <input type="password" id="pwdNew" placeholder="新密碼">
+                    <button onclick="changeSystemPassword()" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.8rem;">確認修改</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    let systemPassword = "888888"; // 預設 6 個 8
+    let isUnlocked = false;
+
+    const defaultWeights = {'A':4, '2':6, '3':9, '4':19, '5':-12, '6':-18, '7':-12, '8':-6, '9':-1, '10':1, 'J':1, 'Q':1, 'K':1};
+    const defaultMartingaleSequence = [20, 50, 100, 200, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 256000];
+    
+    let logs = [];
+    let serialCount = 0;
+    let currentBetRound = 1;
+    let currentRoundInShoe = 0;   // 當前盤局數
+    let totalRoundsPlayed = 0;    // 總共累計打滿的有效局數
+    let lookCount = 0;
+    let socket = null;
+    let systemLock = false;
+    let lastRoundDecision = "觀望"; 
+
+    let pendingBetData = null;
+
+    window.onload = function() {
+        if(localStorage.getItem('sys_brain_pwd')) {
+            systemPassword = localStorage.getItem('sys_brain_pwd');
+        }
+        initWeightUI();
+        initStrategyUI();
+        initMartingaleUI();
+        toggleBetMode();
+        validateAndDisplay();
+        connectPythonServer();
+        lockSettings();
+    };
+
+    function verifyUnlock() {
+        let input = document.getElementById('txtInputPwd').value;
+        if(input === systemPassword) {
+            isUnlocked = true;
+            document.getElementById('masterSecurityOverlay').style.display = 'none';
+            document.getElementById('txtInputPwd').value = '';
+        } else {
+            alert('❌ 密碼錯誤！無法開啟核心配置後台。');
+        }
+    }
+
+    function lockSettings() {
+        isUnlocked = false;
+        document.getElementById('masterSecurityOverlay').style.display = 'flex';
+    }
+
+    function changeSystemPassword() {
+        let oldPwd = document.getElementById('pwdOld').value;
+        let newPwd = document.getElementById('pwdNew').value;
+        if(oldPwd !== systemPassword) {
+            alert('❌ 原密碼驗證失敗！');
+            return;
+        }
+        if(newPwd.trim() === "") {
+            alert('❌ 新密碼不可為空！');
+            return;
+        }
+        systemPassword = newPwd;
+        localStorage.setItem('sys_brain_pwd', newPwd);
+        alert('🟢 密碼修改成功！');
+        document.getElementById('pwdOld').value = '';
+        document.getElementById('pwdNew').value = '';
+        lockSettings();
+    }
+
+    function initWeightUI() {
+        const container = document.getElementById('weightContainer');
+        container.innerHTML = '';
+        Object.keys(defaultWeights).forEach(card => {
+            container.innerHTML += `
+                <div class="weight-item">
+                    <label>${card}</label>
+                    <input type="number" id="w_${card}" value="${defaultWeights[card]}">
+                </div>`;
+        });
+    }
+
+    function initStrategyUI() {
+        const container = document.getElementById('strategyContainer');
+        container.innerHTML = '';
+        for (let s = -40; s <= 40; s++) {
+            let defaultType = '觀望';
+            if(s > 15) defaultType = '下莊';
+            if(s < -15) defaultType = '下閒';
+
+            container.innerHTML += `
+                <div class="strategy-row">
+                    <div class="strategy-score-tag">${s > 0 ? '+' + s : s}分</div>
+                    <div class="strategy-inputs">
+                        <label>莊</label>
+                        <input type="number" id="s_z_${s}" value="0">
+                        <label>閒</label>
+                        <input type="number" id="s_x_${s}" value="0">
+                        <select id="s_type_${s}">
+                            <option value="觀望" ${defaultType==='觀望'?'selected':''}>觀望</option>
+                            <option value="自動" ${defaultType==='自動'?'selected':''}>自動</option>
+                            <option value="規律(首莊)">規律(首莊)</option>
+                            <option value="規律(首開)">規律(首閒)</option>
+                            <option value="下莊" ${defaultType==='下莊'?'selected':''}>下莊</option>
+                            <option value="下閒" ${defaultType==='下閒'?'selected':''}>下閒</option>
+                        </select>
+                    </div>
+                </div>`;
+        }
+    }
+
+    function initMartingaleUI() {
+        const container = document.getElementById('martingaleContainer');
+        container.innerHTML = '';
+        for(let i = 1; i <= 14; i++) {
+            container.innerHTML += `
+                <div class="martingale-item" id="stepRow_${i}">
+                    <span>第 ${i} 階：</span>
+                    <input type="number" id="mBet_${i}" value="${defaultMartingaleSequence[i-1]}">
+                </div>`;
+        }
+    }
+
+    function toggleBetMode() {
+        let isMartingale = document.getElementById('chkUseMartingale').checked;
+        document.getElementById('flatBetZone').style.display = isMartingale ? 'none' : 'flex';
+        document.getElementById('lblBetMode').innerText = isMartingale ? "14階倍投中" : "固定平注中";
+    }
+
+    // 數值安全邊界強制驗證與即時同步
+    function validateAndDisplay() {
+        let rEl = document.getElementById('txtMaxRounds');
+        let tEl = document.getElementById('txtMaxTotalRounds');
+
+        // 強制實施客戶指定範圍約束 1-70 與 1-100
+        if(parseInt(rEl.value) > 70) rEl.value = 70;
+        if(parseInt(rEl.value) < 1) rEl.value = 1;
+        if(parseInt(tEl.value) > 100) tEl.value = 100;
+        if(parseInt(tEl.value) < 1) tEl.value = 1;
+
+        document.getElementById('lblRoundState').innerText = `${currentRoundInShoe} / ${rEl.value} 局`;
+        document.getElementById('lblShoesState').innerText = `${totalRoundsPlayed} / ${tEl.value} 局`;
+    }
+
+    function executeCalculation(inputData) {
+        if(systemLock) return;
+        validateAndDisplay();
+
+        let currentWeights = {};
+        Object.keys(defaultWeights).forEach(card => {
+            currentWeights[card] = parseInt(document.getElementById(`w_${card}`).value) || 0;
+        });
+
+        let totalScore = 0;
+        let chars = inputData.toUpperCase().replace(/[^0-9A-JKQ]/g, '').split('');
+        for(let c of chars) {
+            let key = (c === '0') ? '10' : c;
+            totalScore += (currentWeights[key] || 0);
+        }
+
+        if (totalScore > 40) totalScore = 40;
+        if (totalScore < -40) totalScore = -40;
+
+        serialCount++;
+
+        let mode = document.getElementById(`s_type_${totalScore}`).value;
+        let finalAdvice = "觀望";
+
+        let cntZ = parseInt(document.getElementById(`s_z_${totalScore}`).value) || 0;
+        let cntX = parseInt(document.getElementById(`s_x_${totalScore}`).value) || 0;
+
+        if (mode === "下莊") finalAdvice = "下莊";
+        else if (mode === "下閒") finalAdvice = "下閒";
+        else if (mode === "自動") {
+            if (cntZ > cntX) finalAdvice = "下莊";
+            else if (cntX > cntZ) finalAdvice = "下閒";
+            else finalAdvice = "觀望";
+        } else if (mode === "規律(首莊)") {
+            finalAdvice = (lastRoundDecision === "觀望" || lastRoundDecision === "停止下注") ? "下莊" : lastRoundDecision;
+        } else if (mode === "規律(首開)") {
+            finalAdvice = (lastRoundDecision === "觀望" || lastRoundDecision === "停止下注") ? "下閒" : lastRoundDecision;
+        } else {
+            finalAdvice = "觀望";
+        }
+
+        // 風控限制判斷
+        let maxRounds = parseInt(document.getElementById('txtMaxRounds').value) || 30;
+        let maxTotalRounds = parseInt(document.getElementById('txtMaxTotalRounds').value) || 100;
+        let maxMartingale = parseInt(document.getElementById('txtMaxMartingale').value) || 14;
+
+        // 當達到單靴指定上限，或者整體打滿指定局數，立即切斷
+        if (totalRoundsPlayed >= maxTotalRounds || currentRoundInShoe >= maxRounds || currentBetRound > maxMartingale) {
+            finalAdvice = "停止下注";
+            systemLock = true;
+            document.getElementById('lblSysStatus').innerText = "觸發風控限制熔斷（打滿指定上限）";
+            return;
+        }
+
+        let betAmount = 0;
+        let isMartingale = document.getElementById('chkUseMartingale').checked;
+
+        for(let i=1; i<=14; i++) document.getElementById(`stepRow_${i}`).classList.remove('active');
+
+        if(finalAdvice !== "觀望") {
+            if(isMartingale) {
+                betAmount = parseInt(document.getElementById(`mBet_${currentBetRound}`).value) || 0;
+                document.getElementById(`stepRow_${currentBetRound}`).classList.add('active');
+            } else {
+                betAmount = parseInt(document.getElementById('txtFlatBet').value) || 0;
+            }
+            document.getElementById('curBetAmt').innerText = `[ 金額: ${betAmount} ]`;
+            lookCount = 0;
+
+            // 二次下注確認機制啟用
+            pendingBetData = { advice: finalAdvice, amount: betAmount };
+            let btn = document.getElementById('btnConfirmBet');
+            btn.disabled = false;
+            btn.innerText = `⚠️ 確認下注：【${finalAdvice} ${betAmount}】`;
+        } else {
+            document.getElementById('curBetAmt').innerText = `[ 觀望中 ]`;
+            lookCount++;
+            
+            pendingBetData = null;
+            let btn = document.getElementById('btnConfirmBet');
+            btn.disabled = true;
+            btn.innerText = "觀望中不需要確認";
+        }
+
+        lastRoundDecision = finalAdvice; 
+
+        document.getElementById('lblLookState').innerText = `${lookCount} / 5 局`; 
+        document.getElementById('curScore').innerText = (totalScore > 0 ? '+' + totalScore : totalScore) + " 分";
+        document.getElementById('curAdvise').innerText = finalAdvice;
+        document.getElementById('curAdvise').style.color = finalAdvice === "下莊" ? "#e74c3c" : (finalAdvice === "下閒" ? "#3498db" : "#f1c40f");
+
+        logs.unshift({
+            id: serialCount, score: totalScore, mode: mode, adv: finalAdvice, amt: betAmount, res: '-', st: '', track: isMartingale ? `倍投(${currentBetRound}階)` : '平注'
+        });
+        refreshLogTable();
+
+        if(lookCount >= 5) {
+            document.getElementById('lblSysStatus').innerText = "提示：防踢機制觸發 -> 自動換房";
+            sendCmdToPython({type: "CONTROL", action: "CHANGE_ROOM"});
+            lookCount = 0;
+        }
+    }
+
+    // 二次確定下注執行送出
+    function commitBetAction() {
+        if (pendingBetData) {
+            sendCmdToPython({type: "BET_ACTION", advice: pendingBetData.advice, amount: pendingBetData.amount});
+            document.getElementById('lblSysStatus').innerText = `下注已發送：${pendingBetData.advice} ${pendingBetData.amount}`;
+            
+            let btn = document.getElementById('btnConfirmBet');
+            btn.disabled = true;
+            btn.innerText = "下注發送成功，等待開獎";
+            pendingBetData = null;
+        }
+    }
+
+    function processResult(res) {
+        if(logs.length > 0 && logs[0].res === '-') {
+            let currentLog = logs[0];
+            let score = currentLog.score;
+            currentLog.res = res;
+
+            let inputZ = document.getElementById(`s_z_${score}`);
+            let inputX = document.getElementById(`s_x_${score}`);
+            let threshold = parseInt(document.getElementById('txtLookThreshold').value) || 3;
+
+            if(res === '莊') {
+                inputZ.value = parseInt(inputZ.value) + 1;
+                if(parseInt(inputZ.value) >= threshold) { inputZ.value = 0; inputX.value = 0; }
+            }
+            if(res === '閒') {
+                inputX.value = parseInt(inputX.value) + 1;
+                if(parseInt(inputX.value) >= threshold) { inputZ.value = 0; inputX.value = 0; }
+            }
+
+            if(res !== '和' && currentLog.adv !== '觀望' && currentLog.adv !== '停止下注') {
+                currentRoundInShoe++;
+                totalRoundsPlayed++; // 累計打滿總局數累加
+                validateAndDisplay();
+                
+                let isWin = (currentLog.adv === '下莊' && res === '莊') || (currentLog.adv === '下閒' && res === '閒');
+                currentLog.st = isWin ? '勝' : '負';
+                
+                if (!isWin) {
+                    lastRoundDecision = (currentLog.adv === '下莊') ? '下閒' : '下莊';
+                }
+
+                if(document.getElementById('chkUseMartingale').checked) {
+                    currentBetRound = isWin ? 1 : currentBetRound + 1;
+                }
+            } else if(res === '和') {
+                currentLog.st = '平';
+            }
+            
+            let btn = document.getElementById('btnConfirmBet');
+            btn.disabled = true;
+            btn.innerText = "點擊確認，送出下注";
+            
+            refreshLogTable();
+        }
+    }
+
+    function triggerNextShoe() {
+        currentRoundInShoe = 0; 
+        validateAndDisplay();
+        document.getElementById('lblSysStatus').innerText = `檢測到新牌靴：單盤局數已歸零重新計算`;
+    }
+
+    function refreshLogTable() {
+        let html = '';
+        logs.forEach(l => {
+            let statusColor = l.st === '勝' ? '#e74c3c' : (l.st === '負' ? '#95a5a6' : '#2ecc71');
+            html += `<tr><td>${l.id}</td><td><b>${l.score}</b></td><td>${l.mode}</td><td>${l.adv}</td><td>${l.amt}</td><td>${l.res}</td><td style="color:${statusColor}"><b>${l.st}</b></td><td>${l.track}</td></tr>`;
+        });
+        document.getElementById('logBody').innerHTML = html;
+    }
+
+    function startBrainMonitor() {
+    setInterval(() => {
+        try {
+            // 從遊戲頁面取得數據
+            let rawData = window.name; 
+            if (rawData) {
+                let data = JSON.parse(rawData);
+                // 顯示已連結
+                document.getElementById('wsStatus').innerText = "🟢 已連結";
+                // 執行你的邏輯
+                executeCalculation(data); 
+            }
+        } catch(e) {
+            console.log("等待數據流中...");
+        }
+    }, 300);
+}
+
+// 在 window.onload 裡面呼叫它
+window.onload = function() {
+    // ... 原本的初始化代碼 ...
+    startTitleMonitor(); // 啟動標題監聽
+};
+
+        // 移除原有的 connectPythonServer 與 sendCmdToPython
+        // 改為直接處理邏輯
+    </script>
+</body>
+</html>
